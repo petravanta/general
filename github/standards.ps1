@@ -22,7 +22,7 @@ Exit codes: 0 done, 2 stopped by GitHub, 3 too soon or cooling off, 64 bad optio
 Works in Windows PowerShell 5.1 and PowerShell 7 (pwsh).
 #>
 param(
-  [Parameter(ValueFromRemainingArguments = $true)]
+  [Parameter(Position = 0, ValueFromRemainingArguments = $true)]
   [string[]]$Repos = @(),
   [switch]$Apply,
   [switch]$Offline,
