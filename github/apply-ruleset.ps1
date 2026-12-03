@@ -26,7 +26,7 @@ $ruleset = Join-Path $PSScriptRoot 'main-branch-ruleset.json'
 
 # Keep this list in step with repos=(...) in apply-ruleset.sh.
 $all = @('general', 'fitness-coach', 'skating-mentor', 'voicetrainer', 'nutrition-helper', 'special-trip-planner',
-  'photo-timeline', 'project-tracker', 'study-buddy', 'mind-palace', 'dance-floor', 'wardrobe', 'mixmaster')
+  'photo-timeline', 'project-tracker', 'study-buddy', 'mind-palace', 'dance-floor', 'wardrobe', 'mixmaster', 'social-butterfly')
 $Repos = @($Repos | ForEach-Object { $_ -split ',' } | ForEach-Object { $_.Trim() } | Where-Object { $_ })
 if ($Repos.Count -eq 0) { $Repos = $all }
 
@@ -64,7 +64,17 @@ foreach ($r in $Repos) {
   $hasPages = ($LASTEXITCODE -eq 0)
   $ErrorActionPreference = 'Stop'
   if ($hasPages) {
-    Invoke-Gh @('api', '-X', 'PUT', "repos/$owner/$r/pages", '-f', 'build_type=workflow') | Out-Null
-    if (-not $DryRun) { Write-Host "pages from actions $r" }
+    # A new repo has no Pages site yet: create it (from Actions) rather than switch it
+    $ErrorActionPreference = 'Continue'
+    & gh api "repos/$owner/$r/pages" *> $null
+    $siteExists = ($LASTEXITCODE -eq 0)
+    $ErrorActionPreference = 'Stop'
+    if ($siteExists) {
+      Invoke-Gh @('api', '-X', 'PUT', "repos/$owner/$r/pages", '-f', 'build_type=workflow') | Out-Null
+      if (-not $DryRun) { Write-Host "pages from actions $r" }
+    } else {
+      Invoke-Gh @('api', '-X', 'POST', "repos/$owner/$r/pages", '-f', 'build_type=workflow') | Out-Null
+      if (-not $DryRun) { Write-Host "pages on, from actions $r" }
+    }
   }
 }

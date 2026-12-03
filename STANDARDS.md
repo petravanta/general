@@ -1,6 +1,6 @@
 # Shared standards for petravanta's apps
 
-These apply to every app linked from the hub at **https://petravanta.github.io/general/**: [Fitness Coach](https://github.com/petravanta/fitness-coach), [Skating Mentor](https://github.com/petravanta/skating-mentor), [VoiceTrainer](https://github.com/petravanta/voicetrainer), [Nutrition Helper](https://github.com/petravanta/nutrition-helper), [Special Trip Planner](https://github.com/petravanta/special-trip-planner), [Photo Timeline](https://github.com/petravanta/photo-timeline), [Project Tracker](https://github.com/petravanta/project-tracker), [Study Buddy](https://github.com/petravanta/study-buddy), [Mind Palace](https://github.com/petravanta/mind-palace), [Dance Floor](https://github.com/petravanta/dance-floor), [Wardrobe](https://github.com/petravanta/wardrobe) and [Mixmaster](https://github.com/petravanta/mixmaster).
+These apply to every app linked from the hub at **https://petravanta.github.io/general/**: [Fitness Coach](https://github.com/petravanta/fitness-coach), [Skating Mentor](https://github.com/petravanta/skating-mentor), [VoiceTrainer](https://github.com/petravanta/voicetrainer), [Nutrition Helper](https://github.com/petravanta/nutrition-helper), [Special Trip Planner](https://github.com/petravanta/special-trip-planner), [Photo Timeline](https://github.com/petravanta/photo-timeline), [Project Tracker](https://github.com/petravanta/project-tracker), [Study Buddy](https://github.com/petravanta/study-buddy), [Mind Palace](https://github.com/petravanta/mind-palace), [Dance Floor](https://github.com/petravanta/dance-floor), [Wardrobe](https://github.com/petravanta/wardrobe), [Mixmaster](https://github.com/petravanta/mixmaster) and [Social Butterfly](https://github.com/petravanta/social-butterfly).
 
 [`CHECKLIST.md`](CHECKLIST.md) lists every concern below as one row each (what, for which repos, how it's checked), and *Checking every project* explains the script that checks them all. [`CHANGELOG.md`](CHANGELOG.md) says what changed here and when, so an app can catch up from the date it was last checked. [`PATTERNS.md`](PATTERNS.md) holds optional patterns that one app worked out and others can pick up when they need them; they aren't required.
 
@@ -477,7 +477,7 @@ What stays in each app: the theme head snippet (it must run before the first pai
 
 ## Shared look
 
-Fitness Coach, Skating Mentor, Nutrition Helper, Special Trip Planner, Photo Timeline, Project Tracker, Study Buddy, Mind Palace, Dance Floor, Wardrobe and Mixmaster (and the hub) share one set of colors, fonts and components. They all load one stylesheet, [`shared/theme.css`](shared/theme.css), by URL, so a change to it reaches every app the next time it opens, with no update to send out. Each app links it in `<head>` (after the theme head snippet and the fonts), then sets only its `--accent`, `--accent-ink` and `--accent-soft` values in its own `<style>` after it:
+Fitness Coach, Skating Mentor, Nutrition Helper, Special Trip Planner, Photo Timeline, Project Tracker, Study Buddy, Mind Palace, Dance Floor, Wardrobe, Mixmaster and Social Butterfly (and the hub) share one set of colors, fonts and components. They all load one stylesheet, [`shared/theme.css`](shared/theme.css), by URL, so a change to it reaches every app the next time it opens, with no update to send out. Each app links it in `<head>` (after the theme head snippet and the fonts), then sets only its `--accent`, `--accent-ink` and `--accent-soft` values in its own `<style>` after it:
 
 ```html
 <link rel="stylesheet" href="https://petravanta.github.io/general/shared/theme.css">
@@ -508,6 +508,7 @@ Accents:
 | Dance Floor | `#a21caf` fuchsia | `#e879f9` |
 | Wardrobe | `#475569` slate | `#a5b4c8` |
 | Mixmaster | `#5d7a0f` chartreuse | `#b8d957` |
+| Social Butterfly | `#b4233c` crimson | `#ff7a8a` |
 
 VoiceTrainer has its own type and panel styles but follows the same token names for `--bg`, `--ink`, `--muted`, `--line` and `--accent`.
 
