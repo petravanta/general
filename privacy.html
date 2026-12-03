@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Privacy policy · petravanta apps</title>
+<meta name="description" content="How petravanta's apps handle your data and Google sign-in.">
+<meta name="theme-color" content="#fffcfd" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#16131b" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<script>try{var t=localStorage.getItem('petravanta.theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Instrument+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="shared/theme.css">
+<style>
+/* Hub accent: teal. Same page style as terms.html / privacy.html. */
+:root{--accent:#11897a;--accent-ink:#ffffff;--accent-soft:#d9f1ec}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--accent:#3cc3ad;--accent-ink:#06201c;--accent-soft:#0f3530}}
+:root[data-theme="dark"]{--accent:#3cc3ad;--accent-ink:#06201c;--accent-soft:#0f3530}
+.topbar{padding-block:14px}
+.theme-slot{margin-left:auto;display:flex}
+.brand a{color:inherit;text-decoration:none;display:flex;align-items:center;gap:10px}
+.doc{max-width:68ch;padding-block:32px 24px}
+.doc .eyebrow{font:500 var(--t-xs)/1 var(--f-mono);letter-spacing:.14em;text-transform:uppercase;color:var(--accent);margin-bottom:14px}
+.doc h1{margin:0 0 6px}
+.doc .updated{color:var(--muted);font-size:14px;margin-bottom:24px}
+.doc h2{margin:28px 0 8px}
+.doc p,.doc ul{margin:0 0 12px;font-size:16px}
+.doc ul{padding-left:20px}
+.doc li{margin-bottom:6px}
+.doc a{color:var(--accent)}
+.doc code{font-family:var(--f-mono);font-size:.9em;background:var(--sunk);padding:1px 5px;border-radius:4px}
+footer{padding-block:24px 60px;color:var(--faint);font-size:13px}
+footer a{color:var(--muted)}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <div class="topbar">
+      <div class="brand"><a href="./">
+        <svg viewBox="0 0 32 32" aria-hidden="true"><rect x="3" y="3" width="11" height="11" rx="3" fill="var(--accent)"/><rect x="18" y="3" width="11" height="11" rx="3" fill="var(--ink)"/><rect x="3" y="18" width="11" height="11" rx="3" fill="var(--ink)"/><rect x="18" y="18" width="11" height="11" rx="3" fill="var(--accent)"/></svg>
+        petravanta</a>
+      </div>
+      <span class="theme-slot" data-theme-switch></span>
+    </div>
+  </div>
+</header>
+<main class="wrap">
+<article class="doc">
+<div class="eyebrow">petravanta · apps</div>
+<h1>Privacy policy</h1>
+<p class="updated">Last updated 3 December 2026</p>
+
+<p>This policy covers every app linked from <a href="https://petravanta.github.io/general/">petravanta.github.io/general</a>: Dance Floor, Fitness Coach, Mind Palace, Mixmaster, Nutrition Helper, Photo Timeline, Project Tracker, Skating Mentor, Special Trip Planner, Study Buddy, VoiceTrainer and Wardrobe, and the page that lists them. They are personal tools made by one person, not a company.</p>
+
+<h2>The short version</h2>
+<ul>
+  <li>There is no petravanta server and no petravanta account. Each app is a static web page that runs in your browser.</li>
+  <li>What you enter stays in your browser. If you choose to connect Google, it is also saved in <em>your own</em> Google Drive (or, for photos, your own Google Photos). It goes straight from your browser to Google, and nobody else, including the developer, can see it.</li>
+  <li>There are no ads, no analytics and no tracking, and nothing is sold or shared.</li>
+</ul>
+
+<h2>What the apps keep</h2>
+<p>Each app keeps what you type or add to it, such as your settings, plans, logs, practice history, lists and notes. The working copy lives in your browser's storage on that device. Clearing your browser data for the site removes it, so use <strong>Export backup</strong> in the app, or connect Google Drive, to keep a copy.</p>
+
+<h2>Google Drive</h2>
+<p>Connecting Google Drive is optional. When you choose it, Google asks for your permission. The apps ask only for the <code>drive.file</code> permission, which lets them see and change only the files and folders they created themselves. They cannot read, list or change anything else in your Drive.</p>
+<p>Each app keeps its data in one file in a folder of your Drive, such as <code>petravanta/Fitness Coach/Fitness Coach data.json</code>. Anything else an app saves to Drive for you, such as an export or a document you create in it, goes in the same folder.</p>
+<p>Your browser keeps a short-lived Google access token (about an hour), the email of the account you connected, so Google can skip asking which account, and changes that have not reached Drive yet. All the apps share that sign-in because they live on the same site. The apps never see your Google password.</p>
+
+<h2>Google Photos</h2>
+<p>Apps that work with photos may ask for Google Photos permission when you first use that feature, separately from Drive. Photos an app uploads go into your own Google Photos library, with a description that names the app. Images the app can make again, such as thumbnails and cut-outs, may stay only in your browser.</p>
+
+<h2>Google's policy</h2>
+<p>The apps' use of information received from Google APIs follows the <a href="https://developers.google.com/terms/api-services-user-data-policy">Google API Services User Data Policy</a>, including its Limited Use requirements. Data from your Google account is used only to show it back to you in the app. It is never transferred to anyone else and never used for advertising.</p>
+
+<h2>Camera, microphone and other services</h2>
+<ul>
+  <li><strong>Camera and microphone</strong> are used only when you start a feature that needs them, such as live voice feedback or scanning a barcode, and only after your browser asks you. Sound and pictures are analyzed in your browser.</li>
+  <li><strong>Lookups.</strong> Some features look things up on another service when you ask. For example, Nutrition Helper searches public food databases such as Open Food Facts and USDA FoodData Central. What you search for, such as a food name or a barcode, goes to that service, and its own privacy policy applies.</li>
+  <li><strong>Hosting and fonts.</strong> The pages are hosted on GitHub Pages and load fonts from Google Fonts. Like any website, GitHub and Google receive your IP address and basic browser information when your browser fetches those files. Their own privacy policies cover that: <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">GitHub</a> and <a href="https://policies.google.com/privacy">Google</a>.</li>
+</ul>
+
+<h2>Your control over your data</h2>
+<ul>
+  <li><strong>See or copy it:</strong> use <strong>Export backup</strong> in the app, or open the app's folder in your Google Drive.</li>
+  <li><strong>Delete it:</strong> clear the site's data in your browser, and delete the app's folder in your Drive and any photos it uploaded. Signing out in an app removes the sign-in from that browser.</li>
+  <li><strong>Revoke access:</strong> remove the app at <a href="https://myaccount.google.com/connections">myaccount.google.com/connections</a>. The apps then can't reach your Google account until you connect again.</li>
+</ul>
+
+<h2>Children</h2>
+<p>The apps are not directed at children under 13.</p>
+
+<h2>Changes</h2>
+<p>If this policy changes, the new version will be posted on this page with a new date. The full history is public in the <a href="https://github.com/petravanta/general/commits/main/privacy.html">petravanta/general</a> repository.</p>
+
+<h2>Contact</h2>
+<p>Questions or requests can go to the <a href="https://github.com/petravanta/general/issues">petravanta/general issue tracker</a>.</p>
+</article>
+</main>
+<footer class="wrap">
+  <a href="./">All apps</a> · <a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a>
+</footer>
+<script src="shared/app.js" data-skip="hub-link back-stack" defer></script>
+</body>
+</html>

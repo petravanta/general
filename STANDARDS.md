@@ -176,6 +176,10 @@ When an app lets people share what they have built (a template, a routine), shar
 - Before the file is written, a preview shows everything that will go out, including free text the user typed.
 - The shared file names its format and version, `{ "format": "<app>-<kind>", "formatVersion": 1, … }`, and passes the same schema as the app's built-in knowledge, so it can be imported or proposed for the repo by pull request.
 
+### Privacy policy and terms
+
+The hub's [`privacy.html`](privacy.html) and [`terms.html`](terms.html) cover every app, and the hub's footer links them (Google's OAuth consent screen asks for both links). Keep them true: a new app, a new Google permission, a new outside service (a lookup API, a model download) or a new kind of data that leaves the browser is added to them in the same change, with a new *Last updated* date. Apps don't need their own copies; a settings or help screen may link the hub's.
+
 ## Adding photos
 
 Any app that lets people add photos (or other images) also takes them by drag and drop from the desktop, not only through its button or file picker.
@@ -528,6 +532,15 @@ Plum-black nights, bone-white days, one bright accent per app. The live style gu
 - **Drill-down screens** start with `<button class="back">`, which closes the view through its `BackStack` layer (*Back button*).
 - **Touch.** On a touch screen, buttons, tabs and fields grow to `--tap` and fields use 16 px text so phones don't zoom in.
 - **Motion** is short and only where something moves in or out (drawers, sheets, toasts); all of it turns off with *reduce motion*.
+
+### On a phone
+
+Most use is on a phone, so on top of the touch sizes above:
+
+- **Main tabs at the bottom.** An app with main tabs or sections shows them as a fixed bar along the bottom at phone width (640 px or less), each with an icon and a short label, padded by `env(safe-area-inset-bottom)`. Page content gets enough bottom padding to clear it, toasts sit above it, and the version line goes in a `data-version-footer` slot so the bar doesn't cover it (*Version and build info*). On wider screens the tabs stay in the header.
+- **Sheets, not pop-ups.** Detail views and pickers open as bottom sheets at phone width, with safe-area padding, and close with Close, Esc or Back (*Back button*).
+- **The screen stays on while timing.** While an app is running a timer or a session someone follows hands-free (rest timers, drills, a beat to count along to), it holds a Screen Wake Lock (`navigator.wakeLock.request('screen')`), takes it again when the page comes back into view, and releases it when the session ends. Where the browser has no Wake Lock, the app carries on without it.
+- **Sound only after a tap.** Audio (beeps, metronomes, music, a microphone) starts only from a tap or click, never on page load, so browsers allow it and nothing makes noise unexpectedly. Create or resume the `AudioContext` inside that tap.
 
 When you change the shared look, update `shared/theme.css` here and add a CHANGELOG line; apps need no change (*Shared code*).
 
