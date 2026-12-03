@@ -22,7 +22,7 @@ Exit codes: 0 done, 2 stopped by GitHub, 3 too soon or cooling off, 64 bad optio
 Works in Windows PowerShell 5.1 and PowerShell 7 (pwsh).
 #>
 param(
-  [Parameter(ValueFromRemainingArguments = $true)]
+  [Parameter(Position = 0, ValueFromRemainingArguments = $true)]
   [string[]]$Repos = @(),
   [switch]$Apply,
   [switch]$Offline,
@@ -226,7 +226,7 @@ function Run-Check([string]$r, $row) {
     'file' { Mirror-Has $r $rest }
     'grep' { Mirror-Grep $r $paths $rest }
     'nogrep' { -not (Mirror-Grep $r $paths $rest) }
-    'shared' { & (Join-Path $PSScriptRoot 'sync-shared.ps1') -Mirrors -Quiet -Dest $Dest $r *> $null; $LASTEXITCODE -eq 0 }
+    'shared' { & (Join-Path $PSScriptRoot 'sync-shared.ps1') -Mirrors -Quiet -Dest $Dest -Repos $r *> $null; $LASTEXITCODE -eq 0 }
     'hub-file' { Test-Path (Join-Path $hub $rest.Replace('{repo}', $r)) }
     'hub-grep' { $t = Get-Content -Raw -Encoding utf8 (Join-Path $hub $paths) -ErrorAction SilentlyContinue; [bool]($t -and $t -cmatch ('(?m)' + $rest.Replace('{repo}', $r))) }
     'setting' { [bool]$settings[$r][$rest] }

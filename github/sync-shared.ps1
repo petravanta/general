@@ -21,7 +21,7 @@ Exit codes: 0 every copy is current, 1 a copy is stale or broken, 64 bad options
 Works in Windows PowerShell 5.1 and PowerShell 7 (pwsh).
 #>
 param(
-  [Parameter(ValueFromRemainingArguments = $true)]
+  [Parameter(Position = 0, ValueFromRemainingArguments = $true)]
   [string[]]$Repos = @(),
   [switch]$Apply,
   [switch]$Mirrors,
