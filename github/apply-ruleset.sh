@@ -9,7 +9,7 @@
 # Running it again updates the rule and settings in place, so it's also how you roll out a change to either.
 set -euo pipefail
 cd "$(dirname "$0")"
-repos=(general fitness-coach skating-mentor voicetrainer nutrition-helper special-trip-planner photo-timeline project-tracker study-buddy mind-palace dance-floor wardrobe mixmaster)
+repos=(general fitness-coach skating-mentor voicetrainer nutrition-helper special-trip-planner photo-timeline project-tracker study-buddy mind-palace dance-floor wardrobe mixmaster social-butterfly)
 if [ $# -gt 0 ]; then repos=("$@"); fi
 for r in "${repos[@]}"; do
   gh api -X PATCH "repos/petravanta/$r" --input repo-settings.json >/dev/null && echo "settings $r"
@@ -20,6 +20,11 @@ for r in "${repos[@]}"; do
     gh api -X POST "repos/petravanta/$r/rulesets" --input main-branch-ruleset.json >/dev/null && echo "added $r"
   fi
   if gh api "repos/petravanta/$r/contents/.github/workflows/pages.yml" >/dev/null 2>&1; then
-    gh api -X PUT "repos/petravanta/$r/pages" -f build_type=workflow >/dev/null && echo "pages from actions $r"
+    # A new repo has no Pages site yet: create it (from Actions) rather than switch it
+    if gh api "repos/petravanta/$r/pages" >/dev/null 2>&1; then
+      gh api -X PUT "repos/petravanta/$r/pages" -f build_type=workflow >/dev/null && echo "pages from actions $r"
+    else
+      gh api -X POST "repos/petravanta/$r/pages" -f build_type=workflow >/dev/null && echo "pages on, from actions $r"
+    fi
   fi
 done
