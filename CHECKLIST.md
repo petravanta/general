@@ -26,6 +26,7 @@ When you add a standard, add its row here in the same change. Keep the *Check* c
 | claude-md | must | apps | `grep:CLAUDE.md @AGENTS\.md` | claude-md | One-line `CLAUDE.md` containing `@AGENTS.md` |
 | agents-checked | should | apps | `grep:AGENTS.md Checked against General as of [0-9]{4}-[0-9]{2}-[0-9]{2}` | - | `AGENTS.md` says when the app was last checked against these standards ([Notes for coding agents](STANDARDS.md#notes-for-coding-agents)) |
 | changelog | must | hub | `file CHANGELOG.md` | - | `CHANGELOG.md` with one dated line per standards or shared-code change ([Shared code](STANDARDS.md#shared-code)) |
+| privacy-terms | must | hub | `file privacy.html` | - | `privacy.html` and `terms.html` cover every app and its outside services, linked from the hub footer ([Privacy policy and terms](STANDARDS.md#privacy-policy-and-terms)) |
 
 ## GitHub settings and safety copies
 
@@ -62,6 +63,10 @@ When you add a standard, add its row here in the same change. Keep the *Check* c
 | dark-tokens | must | all | `grep :root\[data-theme="dark"\]` | - | Color tokens with dark values, also under `:root[data-theme="dark"]` |
 | shared-look | must | apps !voicetrainer | `grep (general/shared/theme\.css{or}===== Shared look)` | - | The shared look: `shared/theme.css` by URL (or, until the app moves over, a pasted copy) ([Shared look](STANDARDS.md#shared-look)) |
 | phone-layout | must | all | `grep viewport-fit=cover` | - | Phone-first: `viewport-fit=cover`, safe-area insets, 16px gutters |
+| phone-tabs | should | apps | `manual` | - | Main tabs in a bottom bar at 640 px or less, clear of safe areas and the version line ([Shared look](STANDARDS.md#on-a-phone)) |
+| phone-sheets | should | apps | `manual` | - | Detail views and pickers open as bottom sheets on phones |
+| wake-lock | should | apps | `manual` | - | Screen Wake Lock held while a timer or hands-free session runs, taken again on return, released at the end |
+| sound-after-tap | should | apps | `manual` | - | Sound and the microphone start only from a tap, never on page load |
 | desktop-layout | must | all | `manual` | - | Checked at desktop width and at 390 px, light and dark ([Testing changes](STANDARDS.md#testing-changes)) |
 | test-data | must | all | `manual` | - | Tests use throwaway `zz-` data in a separate browser profile, never a person's real data |
 | version-footer | must | all !voicetrainer | `grep shared/(version-footer{or}app)\.js` | - | Loads `version-footer.js`: version, commit and build time at the bottom of the page ([Version and build info](STANDARDS.md#version-and-build-info)) |
