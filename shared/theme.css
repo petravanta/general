@@ -152,4 +152,75 @@ textarea{resize:vertical}
   .toast{animation:pop .2s var(--ease)}@keyframes pop{from{transform:translate(-50%,8px);opacity:0}}
   :is(.status,.save-state)[data-state="saving"]::before{animation:pulse 1.2s ease-in-out infinite}@keyframes pulse{50%{opacity:.35}}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+/* ===== Hacker mode: an 80s vector-terminal look, dark only =====
+   Picked from the theme switch (System, Light, Dark, Hacker). The switch sets data-theme="dark" (so an app's own
+   dark tokens, canvases and meta tags behave exactly as in Dark) and adds data-look="hacker" on <html>, which
+   this block layers on top: phosphor green on near-black, mono type, thin line art, a faint grid and scanlines.
+   Selectors start with html:root so they win over an app's own :root and :root[data-theme="dark"] tokens.
+   An app that wants a different hacker accent sets it under html:root[data-look="hacker"] in its own CSS. */
+html:root[data-look="hacker"]{
+  --bg:#030805; --surface:#06100a; --raised:#0a170e; --sunk:#020503; --line:#1d4a2b; --ink:#c6ffd2; --muted:#7fd493; --faint:#4f8f5e;
+  --accent:#39ff6a; --accent-ink:#021006; --accent-soft:#0b2a14;
+  --lv-new:#4f8f5e; --lv-learn:#ffb000; --lv-dev:#5ce1ff; --lv-conf:#39ff6a; --lv-solid:#b6ff3a;
+  --lv-learn-bg:#2a1d00; --lv-dev-bg:#06222a; --lv-conf-bg:#0b2a14; --lv-solid-bg:#1d2a06;
+  --danger:#ff5f5f; --danger-soft:#2a0b0b; --ok:#39ff6a; --ok-soft:#0b2a14; --warn:#ffb000; --warn-soft:#2a1d00;
+  --f-display:"JetBrains Mono",ui-monospace,"SF Mono",Menlo,Consolas,monospace; --f-body:var(--f-display);
+  --r-sm:0px; --r:2px; --r-lg:3px;
+  --shadow-1:none; --shadow-2:0 0 0 1px var(--line),0 0 32px -8px color-mix(in srgb,var(--accent) 35%,transparent);
+  --glow:0 0 0 1px var(--accent),0 0 14px -2px color-mix(in srgb,var(--accent) 60%,transparent);
+  --scrim:rgba(1,4,2,.75); --phosphor:0 0 6px color-mix(in srgb,var(--accent) 55%,transparent);
+  --hk-grid:color-mix(in srgb,var(--accent) 6%,transparent);
+  color-scheme:dark; caret-color:var(--accent); scrollbar-color:var(--line) var(--bg)}
+html:root[data-look="hacker"] body{
+  background-color:var(--bg);
+  background-image:radial-gradient(120% 90% at 50% 0%,transparent 55%,rgba(0,0,0,.55)),
+    linear-gradient(var(--hk-grid) 1px,transparent 1px),linear-gradient(90deg,var(--hk-grid) 1px,transparent 1px);
+  background-size:auto,40px 40px,40px 40px;background-attachment:fixed;font-size:14px;letter-spacing:.01em}
+/* Scanlines: a static, faint overlay that never takes clicks */
+html:root[data-look="hacker"]::after{content:"";position:fixed;inset:0;z-index:2147483000;pointer-events:none;
+  background:repeating-linear-gradient(to bottom,transparent 0 2px,rgba(0,0,0,.16) 2px 3px)}
+@media print{html:root[data-look="hacker"]::after{display:none}}
+html:root[data-look="hacker"] ::selection{background:var(--accent);color:var(--accent-ink)}
+html:root[data-look="hacker"] :is(h1,h2){font-weight:500;letter-spacing:0;text-shadow:var(--phosphor)}
+html:root[data-look="hacker"] h1{text-transform:uppercase;letter-spacing:.04em}
+html:root[data-look="hacker"] h3{color:var(--faint);letter-spacing:.14em}
+html:root[data-look="hacker"] h3::before{content:"// "}
+html:root[data-look="hacker"] .brand{font-weight:500;text-transform:uppercase;letter-spacing:.12em;text-shadow:var(--phosphor)}
+html:root[data-look="hacker"] header.top{border-bottom-color:color-mix(in srgb,var(--accent) 35%,var(--line))}
+html:root[data-look="hacker"] nav.tabs button{text-transform:uppercase;letter-spacing:.08em;font-size:var(--t-sm);font-weight:500;border-bottom-width:1px}
+html:root[data-look="hacker"] nav.tabs button[aria-selected="true"]{color:var(--accent);text-shadow:var(--phosphor);box-shadow:inset 0 -1px 0 var(--accent)}
+/* Panels and drawers: wireframe corner brackets over a near-empty fill */
+html:root[data-look="hacker"] :is(.panel,.drawer){
+  --hk-c:var(--accent);
+  background:linear-gradient(var(--hk-c),var(--hk-c)) top left/12px 1px,linear-gradient(var(--hk-c),var(--hk-c)) top left/1px 12px,
+    linear-gradient(var(--hk-c),var(--hk-c)) top right/12px 1px,linear-gradient(var(--hk-c),var(--hk-c)) top right/1px 12px,
+    linear-gradient(var(--hk-c),var(--hk-c)) bottom left/12px 1px,linear-gradient(var(--hk-c),var(--hk-c)) bottom left/1px 12px,
+    linear-gradient(var(--hk-c),var(--hk-c)) bottom right/12px 1px,linear-gradient(var(--hk-c),var(--hk-c)) bottom right/1px 12px,
+    color-mix(in srgb,var(--surface) 82%,transparent);
+  background-repeat:no-repeat}
+html:root[data-look="hacker"] .drawer{background-color:var(--raised)}
+html:root[data-look="hacker"] :is(.btn,.chip,.pill,.back,.toast,.theme-switch,.drawer .x,.hub-link,.hub-menu-panel){border-radius:var(--r)}
+html:root[data-look="hacker"] :is(.hub-dot,.hub-link .hub-dot){border-radius:0}
+html:root[data-look="hacker"] :is(.btn,.chip){text-transform:uppercase;letter-spacing:.08em;font-weight:500;font-size:var(--t-sm)}
+html:root[data-look="hacker"] .btn{background:transparent;border-color:color-mix(in srgb,var(--accent) 45%,var(--line));color:var(--ink)}
+html:root[data-look="hacker"] .btn:hover{border-color:var(--accent);color:var(--accent);box-shadow:var(--glow)}
+html:root[data-look="hacker"] .btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+html:root[data-look="hacker"] .btn.danger{color:var(--danger);border-color:color-mix(in srgb,var(--danger) 45%,var(--line))}
+html:root[data-look="hacker"] .btn.danger:hover{border-color:var(--danger);box-shadow:0 0 0 1px var(--danger),0 0 14px -2px color-mix(in srgb,var(--danger) 60%,transparent)}
+html:root[data-look="hacker"] .back::before{border-width:0 0 1px 1px}
+html:root[data-look="hacker"] .chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+html:root[data-look="hacker"] :is(select,input[type=text],input[type=number],input[type=date],input[type=search],input[type=email],input[type=url],textarea){background:var(--sunk);border-color:var(--line)}
+html:root[data-look="hacker"] :is(select,input,textarea):focus-visible{box-shadow:0 0 0 1px var(--accent),0 0 12px -2px color-mix(in srgb,var(--accent) 55%,transparent)}
+html:root[data-look="hacker"] .pill{background:transparent;box-shadow:inset 0 0 0 1px currentColor;font-weight:500;text-transform:uppercase;letter-spacing:.06em}
+html:root[data-look="hacker"] .banner{background:transparent;border:1px solid color-mix(in srgb,var(--status-c,var(--accent)) 60%,transparent);border-left-width:3px}
+html:root[data-look="hacker"] :is(.status,.save-state[data-state])::before{border-radius:0;width:7px;height:7px;box-shadow:0 0 6px var(--status-c)}
+html:root[data-look="hacker"] .stat b{color:var(--accent);text-shadow:var(--phosphor)}
+/* Meters read as segmented LED bars */
+html:root[data-look="hacker"] .meter{border-radius:0;background:transparent;box-shadow:inset 0 0 0 1px var(--line);padding:1px;height:10px}
+html:root[data-look="hacker"] .meter i{border-radius:0;background:repeating-linear-gradient(90deg,var(--accent) 0 6px,transparent 6px 8px)}
+html:root[data-look="hacker"] .toast{background:var(--raised);color:var(--accent);border:1px solid var(--accent);box-shadow:var(--glow)}
+html:root[data-look="hacker"] .entry{border-top-style:dashed}
+html:root[data-look="hacker"] .drawer::before{border-radius:0;background:var(--accent)}
+@media (forced-colors:active){html:root[data-look="hacker"]::after{display:none}}
+/* ===== end hacker mode ===== */
 /* ===== end shared look ===== */

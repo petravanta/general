@@ -47,13 +47,13 @@ Every project, the hub included, is MIT licensed, so anyone can use, change and 
 
 ## Light and dark themes
 
-Every app supports a light and a dark theme. By default it follows the device setting, and the **theme switch** next to the app's header lets people pick *Match system*, *Light* or *Dark*. The choice is saved once for all apps on petravanta.github.io.
+Every app supports a light and a dark theme. By default it follows the device setting, and the **theme switch** next to the app's header lets people pick *Match system*, *Light*, *Dark* or *Hacker* (below). The choice is saved once for all apps on petravanta.github.io.
 
 Add two things to the app's HTML:
 
 ```html
 <!-- in <head>, before any CSS, so the saved choice applies before the first paint -->
-<script>try{var t=localStorage.getItem('petravanta.theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}</script>
+<script>try{var t=localStorage.getItem('petravanta.theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t;if(t==='dark'&&localStorage.getItem('petravanta.look')==='hacker')document.documentElement.dataset.look='hacker'}catch(e){}</script>
 
 <!-- just before </body>, after hub-link.js -->
 <script src="https://petravanta.github.io/general/shared/theme-switch.js" defer></script>
@@ -62,6 +62,16 @@ Add two things to the app's HTML:
 - [`shared/theme-switch.js`](shared/theme-switch.js) adds a small round button at the end of the row that holds the hub link. To place it somewhere else, add an empty `<span data-theme-switch></span>` where it should go.
 - It sets `data-theme="light"` or `data-theme="dark"` on `<html>` (or removes it for *Match system*), and keeps `<meta name="theme-color">` in step.
 - For this to work, the app's colors must be tokens on `:root`, with dark values under `@media (prefers-color-scheme: dark)` guarded by `:root:not([data-theme="light"])`, and again under `:root[data-theme="dark"]`. Anything drawn in JavaScript (canvas, SVG) should read the tokens and redraw when `data-theme` changes.
+
+### Hacker mode
+
+*Hacker* is an 80s vector-terminal look: phosphor green on near-black, mono type, thin line art (corner brackets on panels, segmented meters, a faint grid and static scanlines) and a soft glow, with no fills where a line will do. It is dark only, and lives entirely in [`shared/theme.css`](shared/theme.css) and [`shared/theme-switch.js`](shared/theme-switch.js), so every app that loads those by URL gets it with no change.
+
+- It is a **look layered on Dark**, not a fourth theme: the switch sets `data-theme="dark"` **and** `data-look="hacker"` on `<html>`, and saves `dark` under `petravanta.theme` and `hacker` under `petravanta.look`. Apps, canvases and older head snippets that only know light and dark simply see Dark. The `petravanta:themechange` event says `mode: 'dark'` with `look: 'hacker'`.
+- Its tokens use `html:root[data-look="hacker"]`, which outranks an app's own `:root` and `:root[data-theme="dark"]` tokens, so the app's accent becomes phosphor green. An app that wants something else in hacker mode (a different accent, outline icons, its own touches) styles it under `:root[data-look="hacker"]` in its own CSS; the hub's cards are an example in `index.html`.
+- Canvas and SVG drawing that reads the tokens picks up the green automatically; redraw on `data-look` changes too.
+- Motion: nothing moves except the hub's blinking cursor, and only under `prefers-reduced-motion: no-preference`. Scanlines are hidden when printing and in forced-colors mode. Text stays at normal-contrast levels (ink `#c6ffd2`, muted `#7fd493` on `#030805`).
+- The head snippet above includes the `petravanta.look` check so the look is on before the first paint. Apps with the older snippet still work; `theme-switch.js` adds the look as soon as it runs.
 
 ## Built-in knowledge
 
