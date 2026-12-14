@@ -28,3 +28,15 @@ js/*.js               the app's own code, in a few files by area
 - **Licences go in `THIRD_PARTY_NOTICES.md`:** the library and each model, with where they live and their licence (STANDARDS.md, *License*). Check model licences as carefully as code ones.
 - **Tests don't download models.** A stand-in worker with the same messages returns fixed results, so headless tests (`tools/screenshot.mjs`, say) run fast and offline. The app picks it with a URL flag or a test-only setting.
 - **Same quantisation everywhere.** When vectors (embeddings) are saved and compared across devices, every device must load the same model at the same quantisation (all `q8`, say), or vectors from a phone and a computer won't match. Record the model and quantisation next to the saved vectors so a later change can tell old ones apart.
+
+## Health tracking: intake flags, supplements and medications
+
+*Worked out for Nutrition Helper* (Nutrients and Stack pages). For an app that judges whether someone gets too little or too much of something, or keeps their supplements and medications:
+
+- **Flag only on enough, trustworthy data.** Need a minimum number of logged days in the window (Nutrition Helper: 7 of the last 14), leave out days marked as missing data and the day in progress, and call something low only when it's been low for a sustained stretch (under 70% of target in each of the last two weeks), not on one bad day.
+- **Unknown is not zero.** When records can lack a value, measure coverage (the share of what was logged that reports it, weighted by calories) and say *patchy data* or *no data* instead of *low* below a threshold. Otherwise missing database fields read as deficiencies.
+- **Know what a limit counts.** Upper limits can apply to supplements only (magnesium, niacin, folic acid, vitamin E) or to one form (retinol for vitamin A). Keep that scope with the limit in the data, and check excess with supplements included even when the view shows food only.
+- **Track doses as one record per item and day** (`{id: "<item>|<date>", n}`), set to 0 rather than deleted when unticked, so merging copies never blocks ticking the same day again. Streaks count scheduled days only, and today joins once done without breaking it before.
+- **Knowledge as data, explanations next to the flag.** What each measure does, sources, signs of too little or too much and interaction notes live in `data/*.json` (STANDARDS.md, *Data, not code*), shown as a tap-to-open tip on the card and in full in a detail view. Match medications by lowercase generic and brand names, and keep the notes general and well established.
+- **Say what it is.** A short, visible line: general education, not medical advice; flags suggest, tests confirm; ask a doctor or pharmacist before changing medication or high-dose supplements.
+- **It's health data.** Supplements, medications and doses are user data like any other (STANDARDS.md, *User data*): browser and their own Drive only, never in a repo or test fixture; tests use `zz-` items.
