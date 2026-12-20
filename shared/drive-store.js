@@ -14,7 +14,7 @@ function DriveStore(o){
   const API='https://www.googleapis.com';
   const get=k=>{try{return JSON.parse(localStorage.getItem(o.key+'.'+k)||'null')}catch(e){return null}};
   const put=(k,v)=>{try{v==null?localStorage.removeItem(o.key+'.'+k):localStorage.setItem(o.key+'.'+k,JSON.stringify(v));return true}catch(e){return false}};
-  const S={problem:null,retry:0,token:null,exp:0,email:get('email')||'',fileId:get('file'),folderId:get('folder'),known:!!get('known'),data:null,stale:false,busy:false,err:null,last:null,timer:null,ask:0};
+  const S={problem:null,retry:0,token:null,exp:0,email:get('email')||'',fileId:get('file'),folderId:get('folder'),known:!!get('known'),data:null,stale:false,busy:false,err:null,last:null,timer:null,ask:0,rev:0,again:false};
   // The app's own token from before tokens were shared; good until it runs out
   const t=get('token'); if(t&&t.exp>Date.now()){S.token=t.token;S.exp=t.exp} put('token',null);
   if(S.known){const c=get('copy')||get('pending'); if(c){S.data=c; S.stale=true}}
@@ -130,27 +130,34 @@ function DriveStore(o){
       body:`--${b}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${meta}\r\n--${b}\r\nContent-Type: application/json\r\n\r\n${body}\r\n--${b}--`})).json();
     S.fileId=j.id; put('file',j.id);
   }
-  // Data opened from this browser's copy may be behind Drive's: merge Drive's in before writing over it
+  // Merge Drive's copy in before every write, never only when this browser's copy is known to be old. A tab or
+  // installed app can sit open for days while another device saves (a workout, a note); when it later saves, it has to
+  // add to what Drive has rather than write its older copy over it. One small read per save is the price.
   async function catchUp(){
-    if(!S.stale) return;
     const remote=await read(); S.stale=false;
     if(!remote) return;
-    keep(remote);
-    const before=JSON.stringify(S.data); S.data=o.merge(remote,S.data); put('copy',S.data);
-    if(JSON.stringify(S.data)!==before) try{o.onRemote&&o.onRemote(S.data)}catch(e){}
+    const before=JSON.stringify(S.data), merged=o.merge(remote,S.data);
+    if(JSON.stringify(merged)===before) return;
+    keep(remote); S.data=merged; put('copy',S.data);
+    try{o.onRemote&&o.onRemote(S.data)}catch(e){}
   }
+  // S.rev counts save() calls, so a save that lands while a write is on its way is written next, not dropped
   async function flush(){
-    clearTimeout(S.timer); if(!S.data||S.busy) return;
+    clearTimeout(S.timer); if(!S.data) return;
+    if(S.busy){S.again=true; return}
     if(!live()){note();return}
-    S.busy=true; note();
-    try{await catchUp(); await write(S.data); S.err=null; S.problem=null; S.last=new Date(); S.retry=0; put('pending',null)}
+    S.busy=true; S.again=false; note(); const rev=S.rev;
+    try{
+      await catchUp(); await write(S.data); S.err=null; S.problem=null; S.last=new Date(); S.retry=0;
+      if(S.rev===rev) put('pending',null); else S.again=true;
+    }
     catch(e){
       S.err=e.code==='expired'?null:e.code==='offline'?'offline':'error';
       // Drive was busy or failed: try again by itself, 30 s, then 1, 2, 4, up to 5 minutes apart
       const again=!!AGAIN[kind(e)]; if(again){S.retry=Math.min((S.retry||15000)*2,300000); clearTimeout(S.timer); S.timer=setTimeout(flush,S.retry)}
-      S.problem=explain(e,again?S.retry:0);
+      S.problem=explain(e,again?S.retry:0); S.again=false;
     }
-    finally{S.busy=false; note()}
+    finally{S.busy=false; note(); if(S.again){S.again=false; clearTimeout(S.timer); S.timer=setTimeout(flush,500)}}
   }
   // Load: Drive's copy, merged with any changes this browser hadn't saved yet. Creates the file on first use.
   async function load(interactive){
@@ -176,7 +183,7 @@ function DriveStore(o){
     try{const r=await read(); if(!r) return false; const before=JSON.stringify(S.data); S.data=o.merge(r,S.data); S.stale=false; S.problem=null; put('copy',S.data); return JSON.stringify(S.data)!==before}
     catch(e){return false}
   }
-  function save(data){S.data=data; put('copy',data); if(!put('pending',data)) {/* storage full or blocked: Drive still gets it */} clearTimeout(S.timer); S.timer=setTimeout(flush,1500); note()}
+  function save(data){S.data=data; S.rev++; put('copy',data); if(!put('pending',data)) {/* storage full or blocked: Drive still gets it */} clearTimeout(S.timer); S.timer=setTimeout(flush,1500); note()}
   function signOut(){
     GoogleToken.forget(S.email);
     S.token=null; S.exp=0; S.data=null; S.stale=false; S.problem=null; S.email=''; ['known','file','folder','moved','pending','copy','email','backup'].forEach(k=>put(k,null)); S.known=false; note();
