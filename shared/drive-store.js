@@ -14,7 +14,7 @@ function DriveStore(o){
   const API='https://www.googleapis.com';
   const get=k=>{try{return JSON.parse(localStorage.getItem(o.key+'.'+k)||'null')}catch(e){return null}};
   const put=(k,v)=>{try{v==null?localStorage.removeItem(o.key+'.'+k):localStorage.setItem(o.key+'.'+k,JSON.stringify(v));return true}catch(e){return false}};
-  const S={problem:null,retry:0,token:null,exp:0,email:get('email')||'',fileId:get('file'),folderId:get('folder'),known:!!get('known'),data:null,stale:false,busy:false,err:null,last:null,timer:null,ask:0,rev:0,again:false};
+  const S={problem:null,retry:0,token:null,exp:0,email:get('email')||'',fileId:get('file'),folderId:get('folder'),known:!!get('known'),data:null,stale:false,busy:false,err:null,last:null,timer:null,ask:0,rev:0,done:0,again:false};
   // The app's own token from before tokens were shared; good until it runs out
   const t=get('token'); if(t&&t.exp>Date.now()){S.token=t.token;S.exp=t.exp} put('token',null);
   if(S.known){const c=get('copy')||get('pending'); if(c){S.data=c; S.stale=true}}
@@ -133,23 +133,33 @@ function DriveStore(o){
   // Merge Drive's copy in before every write, never only when this browser's copy is known to be old. A tab or
   // installed app can sit open for days while another device saves (a workout, a note); when it later saves, it has to
   // add to what Drive has rather than write its older copy over it. One small read per save is the price.
+  // Returns Drive's copy as read, or null when there is no file yet.
   async function catchUp(){
     const remote=await read(); S.stale=false;
-    if(!remote) return;
+    if(!remote) return null;
     const before=JSON.stringify(S.data), merged=o.merge(remote,S.data);
-    if(JSON.stringify(merged)===before) return;
+    if(JSON.stringify(merged)===before) return remote;
     keep(remote); S.data=merged; put('copy',S.data);
     try{o.onRemote&&o.onRemote(S.data)}catch(e){}
+    return remote;
   }
-  // S.rev counts save() calls, so a save that lands while a write is on its way is written next, not dropped
+  // Every write makes a new version in Drive's history, so don't write what Drive already has. Compares the data
+  // only: the 'app' and 'saved' stamps that write() adds don't count, and key order doesn't matter.
+  const canon=v=>Array.isArray(v)?'['+v.map(canon).join(',')+']':v&&typeof v==='object'?
+    '{'+Object.keys(v).filter(k=>v[k]!==undefined).sort().map(k=>JSON.stringify(k)+':'+canon(v[k])).join(',')+'}':JSON.stringify(v===undefined?null:v);
+  const same=(remote,data)=>{if(!remote) return false; const {app,saved,...r}=remote; return canon(r)===canon(data)};
+  // Changes not yet in Drive: a save() since the last write that reached it, or ones left from an earlier visit
+  const dirty=()=>S.rev!==S.done||!!get('pending');
+  // S.rev counts save() calls, so a save that lands while a write is on its way is written next, not dropped.
+  // flush() runs on every hide, reconnect and 'online', so with nothing waiting it does nothing: no read, no write.
   async function flush(){
-    clearTimeout(S.timer); if(!S.data) return;
+    clearTimeout(S.timer); if(!S.data||!dirty()) return;
     if(S.busy){S.again=true; return}
     if(!live()){note();return}
     S.busy=true; S.again=false; note(); const rev=S.rev;
     try{
-      await catchUp(); await write(S.data); S.err=null; S.problem=null; S.last=new Date(); S.retry=0;
-      if(S.rev===rev) put('pending',null); else S.again=true;
+      const remote=await catchUp(); if(!same(remote,S.data)) await write(S.data); S.err=null; S.problem=null; S.last=new Date(); S.retry=0;
+      if(S.rev===rev){S.done=rev; put('pending',null)} else S.again=true;
     }
     catch(e){
       S.err=e.code==='expired'?null:e.code==='offline'?'offline':'error';
@@ -163,13 +173,14 @@ function DriveStore(o){
   async function load(interactive){
     if(!live()){ if(!interactive) throw {code:'expired'}; await signIn() }
     S.busy=true; note();
-    const pending=get('pending');
+    const pending=get('pending'), rev=S.rev;
     try{
       const remote=await read();
       let data=remote?o.merge(remote,o.empty()):o.empty();
       if(pending){keep(remote); data=o.merge(pending,data)}
       S.data=data; S.stale=false; S.err=null; S.problem=null; S.last=new Date(); put('copy',data);
-      if(!remote||pending){await write(data); put('pending',null)}
+      if(!remote||(pending&&!same(remote,data))) await write(data);
+      if(pending) put('pending',null); S.done=rev;
       return data;
     }catch(e){
       // offline with unsaved changes: carry on from them; they go to Drive once the connection is back
